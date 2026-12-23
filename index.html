@@ -40,7 +40,7 @@
           0 / 20
         </span>
         <div id="timer" class="bg-red-600 text-white px-3 py-1.5 rounded-lg font-bold text-sm sm:text-base tabular-nums shadow">
-          25:00
+          15:00
         </div>
       </div>
     </div>
@@ -59,7 +59,10 @@
       </svg>
       <div>
         <p class="font-semibold">Instrucciones:</p>
-        <p class="text-blue-800 mt-0.5">Completa tus datos reales y responde las 20 preguntas técnicas. Tienes <strong>25 minutos</strong>. Evita salir de esta pantalla durante la evaluación.</p>
+        <p class="text-blue-800 mt-0.5">Completa tus datos reales y responde las 20 preguntas técnicas. Tienes <strong>15 minutos</strong> para finalizar.</p>
+        <p class="text-red-700 font-semibold mt-2 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          ⚠️ Aviso de control: No salgas de esta página ni cambies de aplicación. El sistema registra automáticamente cuántas veces sales de la pantalla y ese dato se reporta directo al Gerente de Mantenimiento.
+        </p>
       </div>
     </div>
 
@@ -544,7 +547,7 @@
     const TOTAL_PREGUNTAS = 20;
 
     // Estado del examen
-    let segundosRestantes = 25 * 60; // 25 minutos para 20 preguntas
+    let segundosRestantes = 15 * 60; // 15 minutos para 20 preguntas
     let cambiosPestana = 0;
     let enviado = false;
     const inicio = Date.now();
@@ -560,16 +563,16 @@
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalMessage").textContent = message;
       document.getElementById("customModal").classList.remove("hidden");
-    }
-
-    document.getElementById("modalCloseBtn").addEventListener("click", () => {
-      document.getElementById("customModal").classList.add("hidden");
-    });
-
-    // Detector discreto de cambios de pestaña (anti-trampa)
+    // Detector de cambios de pestaña (anti-trampa) con aviso al regresar
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && !enviado) {
+      if (enviado) return;
+      if (document.hidden) {
         cambiosPestana++;
+      } else if (cambiosPestana > 0) {
+        showModal(
+          "⚠️ Salida de página detectada",
+          `El sistema registró que saliste de la evaluación (total de salidas: ${cambiosPestana}). Este dato se enviará junto con tus resultados.`
+        );
       }
     });
 
