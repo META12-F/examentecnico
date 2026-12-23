@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluación Técnica | Mantenimiento Hotelero</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Estilo activo para las opciones seleccionadas */
+    .option-card:has(input:checked) {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 1px #2563eb;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased pb-12">
+
+  <!-- Barra superior fija con título, progreso y temporizador -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-lg">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">
+          Evaluación Técnica de Mantenimiento
+        </h1>
+        <p class="text-xs text-slate-300 truncate">
+          Hotelería, Cuarto de Máquinas y Restaurante
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="progressBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700">
+          0 / 20
+        </span>
+        <div id="timer" class="bg-red-600 text-white px-3 py-1.5 rounded-lg font-bold text-sm sm:text-base tabular-nums shadow">
+          25:00
+        </div>
+      </div>
+    </div>
+    <!-- Barra de progreso visual -->
+    <div class="w-full bg-slate-800 h-1.5">
+      <div id="progressBar" class="bg-blue-500 h-1.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-6">
+
+    <!-- Aviso inicial -->
+    <div id="introBanner" class="bg-blue-50 border border-blue-200 text-blue-900 rounded-xl p-4 mb-6 text-sm flex items-start gap-3">
+      <svg class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <div>
+        <p class="font-semibold">Instrucciones:</p>
+        <p class="text-blue-800 mt-0.5">Completa tus datos reales y responde las 20 preguntas técnicas. Tienes <strong>25 minutos</strong>. Evita salir de esta pantalla durante la evaluación.</p>
+      </div>
+    </div>
+
+    <form id="examForm" class="space-y-6">
+
+      <!-- SECCIÓN 0: DATOS DEL CANDIDATO -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-3 mb-5">
+          <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">0</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Datos y Experiencia del Candidato</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Nombre Completo -->
+          <div class="sm:col-span-2">
+            <label for="nombre" class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre Completo *</label>
+            <input type="text" id="nombre" required placeholder="Ej. Carlos Hernández Martínez"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+
+          <!-- Teléfono / WhatsApp -->
+          <div>
+            <label for="telefono" class="block text-sm font-semibold text-slate-700 mb-1.5">Teléfono / WhatsApp *</label>
+            <input type="tel" id="telefono" required placeholder="Ej. 55 1234 5678"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+
+          <!-- Disponibilidad de turnos -->
+          <div>
+            <label for="rolaTurnos" class="block text-sm font-semibold text-slate-700 mb-1.5">¿Disponibilidad para rolar turnos y fines de semana? *</label>
+            <select id="rolaTurnos" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="">Selecciona una opción...</option>
+              <option value="Sí, total disponibilidad">Sí, total disponibilidad</option>
+              <option value="Solo turno fijo">Solo turno fijo</option>
+              <option value="No puedo fines de semana">No puedo fines de semana</option>
+            </select>
+          </div>
+
+          <!-- Años experiencia Mtto General -->
+          <div>
+            <label for="experienciaMtto" class="block text-sm font-semibold text-slate-700 mb-1.5">Años de experiencia en Mantenimiento *</label>
+            <input type="number" id="experienciaMtto" min="0" max="50" required placeholder="Ej. 4"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+
+          <!-- Años experiencia en Hotelería -->
+          <div>
+            <label for="experienciaHotel" class="block text-sm font-semibold text-slate-700 mb-1.5">Años de experiencia en Hotelería *</label>
+            <input type="number" id="experienciaHotel" min="0" max="50" required placeholder="Ej. 2 (pon 0 si es tu primer hotel)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+
+          <!-- Experiencia en Restaurante / Cocina Industrial -->
+          <div>
+            <label for="experienciaRestaurante" class="block text-sm font-semibold text-slate-700 mb-1.5">¿Experiencia con equipos de Restaurante / Cocina? *</label>
+            <select id="experienciaRestaurante" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="">Selecciona una opción...</option>
+              <option value="Sí, amplia (freidoras, cámaras, lavalozas, gas)">Sí, amplia (freidoras, cámaras, lavalozas, gas)</option>
+              <option value="Básica / Preventivos">Básica / Solo preventivos</option>
+              <option value="Ninguna">Ninguna</option>
+            </select>
+          </div>
+
+          <!-- Área más fuerte -->
+          <div>
+            <label for="especialidad" class="block text-sm font-semibold text-slate-700 mb-1.5">Área técnica más fuerte *</label>
+            <select id="especialidad" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="">Selecciona tu fuerte...</option>
+              <option value="Electricidad">Electricidad</option>
+              <option value="HVAC / Aire Acondicionado">HVAC / Aire Acondicionado</option>
+              <option value="Plomería / Hidráulica / Calderas">Plomería / Hidráulica / Calderas</option>
+              <option value="Equipos de Cocina / Restaurante">Equipos de Cocina / Restaurante</option>
+              <option value="Mantenimiento General Hotelero">Mantenimiento General Hotelero</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 1: ELECTRICIDAD -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-6">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Electricidad</h2>
+        </div>
+
+        <div class="space-y-2.5">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">1. Para medir el voltaje (V) en un contacto de habitación con un multímetro, ¿cómo deben conectarse las puntas?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q1" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">En serie interrumpiendo el cable de fase.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q1" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">En paralelo (una punta en fase y otra en neutro).</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q1" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">En escala de continuidad con el circuito energizado.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">2. En un tablero bifásico/trifásico estándar en México, ¿qué voltaje nominal esperas medir entre dos fases distintas (L1 y L2)?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q2" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">110V - 127V</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q2" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">440V</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q2" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">208V - 220V</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">3. ¿Cuál es la función principal de un interruptor termomagnético (pastilla)?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q3" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Proteger los cables y equipos contra sobrecargas y cortocircuitos.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q3" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Regular el voltaje para que no baje de 110V.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q3" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Ahorrar energía eléctrica en horas pico.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">4. Al instalar una bomba con motor trifásico notas que gira en sentido contrario al indicado. ¿Cómo lo corriges?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q4" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Cambiando el capacitor de arranque.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q4" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Intercambiando dos de las tres fases de alimentación.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q4" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Invirtiendo la tierra física con el neutro.</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: HVAC Y REFRIGERACIÓN -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-6">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <span class="w-7 h-7 rounded-lg bg-cyan-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Aire Acondicionado y Refrigeración (HVAC)</h2>
+        </div>
+
+        <div class="space-y-2.5">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">5. Un minisplit enciende el ventilador interior, pero la condensadora exterior solo zumba y se protege por térmico sin arrancar el compresor. ¿Qué revisas primero?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q5" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Falta de pilas en el control remoto.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q5" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Filtro de aire sucio.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q5" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Capacitor de arranque/marcha dañado o fuera de microfaradios.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">6. ¿Qué provoca comúnmente que se congele el serpentín del evaporador (unidad interior) en una habitación?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q6" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Exceso de voltaje en la línea.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q6" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Falta de flujo de aire (filtros/serpentín muy sucios) o falta de refrigerante.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q6" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Que la puerta del baño esté cerrada.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">7. Un huésped reporta que el aire acondicionado está tirando agua por la parte frontal hacia el piso. ¿Cuál es la primera acción técnica?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q7" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Revisar y destapar la charola y la línea de drenaje de condensados.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q7" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Cargarle gas refrigerante inmediatamente.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q7" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Cambiar el compresor.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">8. Un equipo Fan &amp; Coil no corta el enfriamiento aunque la habitación ya está helada. ¿Qué componente es el principal sospechoso?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q8" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">El filtro de malla.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q8" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">El interruptor de la luz del pasillo.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q8" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">El termostato, su sensor de temperatura o la válvula de 3 vías pegada abierta.</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: PLOMERÍA, HIDRÁULICA Y CALDERAS -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-6">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Plomería, Hidráulica y Cuarto de Máquinas</h2>
+        </div>
+
+        <div class="space-y-2.5">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">9. Un sanitario con fluxómetro en áreas públicas no deja de tirar agua después de accionarlo. ¿Qué pieza suele estar dañada o sucia?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q9" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">El cespol del lavabo.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q9" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">El diafragma / émbolo interno del fluxómetro.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q9" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">La válvula check de la cisterna.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">10. En un sistema hidroneumático, la bomba enciende y apaga cada 2 segundos (ciclaje corto) al abrir una llave. ¿Qué debes revisar?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q10" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">La precarga de aire / membrana del tanque precargado y el presostato.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q10" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">El color de la tubería de cobre.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q10" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">El flotador de un sanitario del piso 3.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">11. Un huésped reporta mal olor a drenaje en la regadera aunque el baño está limpio. ¿Cuál es la causa más probable?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q11" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Falta de cloro en la cisterna.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q11" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Presión excesiva en el agua caliente.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q11" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Pérdida del sello hidráulico (trampa/cespol seco o mal sellado).</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">12. En el recorrido diario de cuarto de máquinas (calderas y calentadores), ¿qué parámetros básicos son críticos vigilar?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q12" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Únicamente que la puerta esté cerrada con llave.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q12" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Que los focos del techo sean de luz cálida.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q12" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Presión (manómetros), temperatura de suministro/retorno, fugas de gas o agua y purga/nivel.</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: EQUIPOS DE RESTAURANTE Y COCINA INDUSTRIAL -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-6">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <span class="w-7 h-7 rounded-lg bg-orange-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Equipos de Restaurante y Cocina Industrial</h2>
+        </div>
+
+        <div class="space-y-2.5">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">13. En cocina, una freidora o plancha a gas enciende el piloto mientras presionas la perilla, pero al soltarla se apaga inmediatamente. ¿Qué componente es el más probable que falle?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q13" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">El termopar o termopila dañado/sucio que no envía milivoltaje para mantener abierta la válvula de gas.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q13" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">El extractor de la campana está girando muy rápido.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q13" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Falta de aceite en la tina.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">14. Una cámara de refrigeración (walk-in cooler) del restaurante está subiendo de temperatura y el compresor trabaja sin parar. Notas los empaques de la puerta rotos y escarcha excesiva. ¿Cuál es la acción correcta?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q14" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Bajar aún más el termostato a -10°C para compensar.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q14" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Corregir la infiltración de aire caliente/humedad cambiando empaques/bisagras, revisar cortina hawaiana y verificar ciclo de deshielo.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q14" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Apagar el ventilador del evaporador para que no haga hielo.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">15. ¿Por qué es fundamental realizar mantenimiento preventivo periódico a las trampas de grasa de la cocina?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q15" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Para evitar taponamientos graves en líneas de drenaje, malos olores en cocina/comedor y sanciones sanitarias.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q15" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Para aumentar la presión del agua fría en las tarjas.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q15" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Solo es necesario limpiarlas una vez al año cuando se desbordan.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">16. En una máquina lavaloza industrial, el chef reporta que los platos salen sucios y fríos. ¿Qué revisas primero?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q16" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Cambiar toda la máquina inmediatamente.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q16" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">El cable de internet de la cocina.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q16" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Temperatura del calentador/booster, espreas o brazos de lavado tapados y bombas dosificadoras de químico.</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 5: HOTELERÍA, SERVICIO AL HUÉSPED Y SEGURIDAD -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-6">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">5</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Hotelería, Servicio al Huésped y Seguridad</h2>
+        </div>
+
+        <div class="space-y-2.5">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">17. Un huésped reporta que su tarjeta no abre la chapa electrónica de la habitación y la luz roja parpadea rápido. ¿Cuál es el diagnóstico inicial más común?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q17" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Forzar la puerta con un desarmador para abrirla rápido.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q17" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Baterías bajas en la chapa (abrir con equipo/llave de emergencia y cambiar pilas) o tarjeta desprogramada en recepción.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q17" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Se fue la luz en el cuarto de máquinas.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">18. Te asignan reparar una fuga en una habitación ocupada con el huésped presente. ¿Cuál es el protocolo correcto de servicio?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q18" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Tocar, identificarte con cortesía, pedir permiso para pasar, proteger el área, trabajar limpio/discreto, recoger todo al terminar y confirmar satisfacción.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q18" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Entrar directo a reparar sin hablar y dejar que camaristas limpien el polvo o agua que quedó.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q18" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Pedirle al huésped que te ayude a sostener la herramienta o la lámpara.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">19. Llegas a atender un reporte en una habitación ocupada, tocas la puerta, te identificas y nadie responde. ¿Qué debes hacer?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q19" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Entrar en silencio con tu llave maestra sin avisar a nadie para terminar rápido.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q19" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Reportar a Recepción/Supervisor y seguir el protocolo de autorización del hotel (nunca entrar sin registro ni permiso).</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q19" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Cerrar la orden de trabajo como "resuelta" e irte al siguiente pendiente.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-4 border-t border-slate-100">
+          <p class="font-semibold text-slate-800 text-sm sm:text-base">20. Antes de intervenir un tablero eléctrico o un equipo en cuarto de máquinas, ¿qué procedimiento de seguridad es obligatorio?</p>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q20" value="a" required class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Aplicar LOTO (desenergizar, bloquear con candado, etiquetar y verificar ausencia de voltaje).</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q20" value="b" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Avisar por radio y trabajar rápido con la línea viva para no molestar al hotel.</span>
+          </label>
+          <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+            <input type="radio" name="q20" value="c" class="mt-1 accent-blue-600">
+            <span class="text-sm text-slate-700">Usar únicamente guantes de látex.</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Botón de envío -->
+      <button type="submit" id="submitBtn"
+        class="w-full py-4 px-6 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2 disabled:bg-slate-400 disabled:cursor-not-allowed">
+        <span>Enviar Evaluación Técnica</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+        </svg>
+      </button>
+    </form>
+
+    <!-- Pantalla de éxito -->
+    <div id="successBox" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-8 sm:p-10 text-center">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">¡Evaluación Enviada con Éxito!</h2>
+      <p class="text-slate-600 max-w-md mx-auto text-sm sm:text-base">
+        Gracias por tu tiempo. La Gerencia de Mantenimiento revisará tus resultados y se pondrá en contacto contigo vía WhatsApp o llamada.
+      </p>
+    </div>
+
+  </main>
+
+  <!-- Modal personalizado (en lugar de alert) -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl text-center">
+      <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mb-2">Aviso</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 mb-5"></p>
+      <button id="modalCloseBtn" type="button"
+        class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // URL conectada a tu Google Apps Script
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJywWLpYIUxZvIA2HpcGc3GEe5N_MM9xE2jrmtzKKH7iD_xkIqaojTiel78uswB6Y/exec";
+    const TOTAL_PREGUNTAS = 20;
+
+    // Estado del examen
+    let segundosRestantes = 25 * 60; // 25 minutos para 20 preguntas
+    let cambiosPestana = 0;
+    let enviado = false;
+    const inicio = Date.now();
+
+    const timerEl = document.getElementById("timer");
+    const progressBar = document.getElementById("progressBar");
+    const progressBadge = document.getElementById("progressBadge");
+    const form = document.getElementById("examForm");
+    const submitBtn = document.getElementById("submitBtn");
+
+    // Utilidad para mostrar modal limpio sin usar alert()
+    function showModal(title, message) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMessage").textContent = message;
+      document.getElementById("customModal").classList.remove("hidden");
+    }
+
+    document.getElementById("modalCloseBtn").addEventListener("click", () => {
+      document.getElementById("customModal").classList.add("hidden");
+    });
+
+    // Detector discreto de cambios de pestaña (anti-trampa)
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && !enviado) {
+        cambiosPestana++;
+      }
+    });
+
+    // Actualizar barra de progreso al contestar
+    form.addEventListener("change", () => {
+      let respondidas = 0;
+      for (let i = 1; i <= TOTAL_PREGUNTAS; i++) {
+        if (document.querySelector(`input[name="q${i}"]:checked`)) {
+          respondidas++;
+        }
+      }
+      const pct = Math.round((respondidas / TOTAL_PREGUNTAS) * 100);
+      progressBar.style.width = `${pct}%`;
+      progressBadge.textContent = `${respondidas} / ${TOTAL_PREGUNTAS}`;
+    });
+
+    // Temporizador regresivo
+    const intervalo = setInterval(() => {
+      segundosRestantes--;
+      const min = Math.floor(segundosRestantes / 60);
+      const seg = segundosRestantes % 60;
+      timerEl.textContent = `${String(min).padStart(2, '0')}:${String(seg).padStart(2, '0')}`;
+
+      if (segundosRestantes <= 180) {
+        timerEl.classList.add("animate-pulse");
+      }
+
+      if (segundosRestantes <= 0) {
+        clearInterval(intervalo);
+        enviarExamen(true);
+      }
+    }, 1000);
+
+    // Envío del formulario
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      enviarExamen(false);
+    });
+
+    async function enviarExamen(porTiempo) {
+      if (enviado) return;
+
+      // Validar datos básicos incluso si se acabó el tiempo
+      const nombre = document.getElementById("nombre").value.trim();
+      const telefono = document.getElementById("telefono").value.trim();
+
+      if (!nombre || !telefono) {
+        showModal("Faltan tus datos", "Por favor ingresa al menos tu Nombre Completo y Teléfono antes de enviar.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      enviado = true;
+      clearInterval(intervalo);
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>Enviando evaluación...</span>`;
+
+      const tiempoUsado = Number(((Date.now() - inicio) / 60000).toFixed(1));
+      const respuestas = {};
+      for (let i = 1; i <= TOTAL_PREGUNTAS; i++) {
+        const sel = document.querySelector(`input[name="q${i}"]:checked`);
+        respuestas["q" + i] = sel ? sel.value : "";
+      }
+
+      const payload = {
+        nombre: nombre,
+        telefono: telefono,
+        experienciaMtto: document.getElementById("experienciaMtto").value || 0,
+        experienciaHotel: document.getElementById("experienciaHotel").value || 0,
+        experienciaRestaurante: document.getElementById("experienciaRestaurante").value || "No especificado",
+        especialidad: document.getElementById("especialidad").value || "No especificada",
+        rolaTurnos: document.getElementById("rolaTurnos").value || "No especificado",
+        tiempoUsado: tiempoUsado,
+        cambiosPestana: cambiosPestana,
+        respuestas: respuestas
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        form.classList.add("hidden");
+        document.getElementById("introBanner").classList.add("hidden");
+        timerEl.classList.add("hidden");
+        progressBadge.classList.add("hidden");
+        document.getElementById("successBox").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (porTiempo) {
+          showModal("Tiempo terminado", "Se agotó el tiempo y tus respuestas fueron enviadas automáticamente.");
+        }
+      } catch (err) {
+        enviado = false;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>Reintentar Envío</span>`;
+        showModal("Error de conexión", "No se pudo conectar con el servidor. Verifica tu internet e intenta enviar de nuevo.");
+      }
+    }
+  </script>
+</body>
+</html>
