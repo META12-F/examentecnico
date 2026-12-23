@@ -563,6 +563,12 @@
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalMessage").textContent = message;
       document.getElementById("customModal").classList.remove("hidden");
+    }
+
+    document.getElementById("modalCloseBtn").addEventListener("click", () => {
+      document.getElementById("customModal").classList.add("hidden");
+    });
+
     // Detector de cambios de pestaña (anti-trampa) con aviso al regresar
     document.addEventListener("visibilitychange", () => {
       if (enviado) return;
